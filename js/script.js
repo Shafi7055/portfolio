@@ -1,95 +1,125 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const $ = (selector) => document.querySelector(selector);
-  const createIcons = () => window.lucide?.createIcons();
+document.addEventListener("DOMContentLoaded", function () {
+  // Mobile navigation: toggle the menu and keep its accessibility state in sync
+  var menuToggle = document.getElementById("menuToggle");
+  var nav = document.getElementById("nav");
+  var navLinks = nav ? Array.from(nav.querySelectorAll("a")) : [];
 
-  createIcons();
-
-  const flipScene = $("#heroFlipScene");
-  const flipCard = $("#heroFlipCard");
-  if (flipScene && flipCard) {
-    const flip = () => flipCard.classList.toggle("flipped");
-    flipScene.addEventListener("click", flip);
-    flipScene.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        flip();
-      }
-    });
-  }
-
-  const menuToggle = $("#menuToggle");
-  const nav = $("#nav");
-  const navLinks = nav ? [...nav.querySelectorAll("a")] : [];
   if (menuToggle && nav) {
-    const setMenuOpen = (isOpen) => {
+    function setMenuOpen(isOpen) {
       nav.classList.toggle("open", isOpen);
+      menuToggle.classList.toggle("open", isOpen);
       menuToggle.setAttribute("aria-expanded", String(isOpen));
       menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
-      menuToggle.innerHTML = `<i data-lucide="${isOpen ? "x" : "menu"}"></i>`;
-      createIcons();
-    };
+    }
 
-    menuToggle.addEventListener("click", () => setMenuOpen(!nav.classList.contains("open")));
-    navLinks.forEach((link) => link.addEventListener("click", () => setMenuOpen(false)));
-  }
+    menuToggle.addEventListener("click", function () {
+      setMenuOpen(!nav.classList.contains("open"));
+    });
 
-  const sections = document.querySelectorAll("main section[id]");
-  if ("IntersectionObserver" in window) {
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach((link) => {
-          link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`);
-        });
-      });
-    }, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
-    sections.forEach((section) => sectionObserver.observe(section));
-
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".reveal").forEach((item) => revealObserver.observe(item));
-  } else {
-    document.querySelectorAll(".reveal").forEach((item) => item.classList.add("visible"));
-  }
-
-  const filterButtons = document.querySelectorAll(".filter");
-  const projectCards = document.querySelectorAll(".project-card");
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      filterButtons.forEach((item) => item.classList.toggle("active", item === button));
-      projectCards.forEach((card) => {
-        const shouldShow = button.dataset.filter === "all" || card.dataset.category === button.dataset.filter;
-        card.classList.toggle("hidden", !shouldShow);
+    navLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        setMenuOpen(false);
       });
     });
-  });
+  }
 
-  const contactForm = $("#contactForm");
+  // Scroll navigation: highlight the section currently in view
+  var sections = document.querySelectorAll("main section[id]");
+
+  if ("IntersectionObserver" in window) {
+    document
+      .querySelectorAll(
+        ".section-heading, .about-layout, .focus-grid, .skills-layout, .profiles-heading, .profile-list, .projects-title, .project-card, .education-title, .education-list, .contact-card",
+      )
+      .forEach(function (item) {
+        item.classList.add("reveal");
+      });
+
+    var sectionObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+
+          navLinks.forEach(function (link) {
+            link.classList.toggle(
+              "active",
+              link.getAttribute("href") === "#" + entry.target.id,
+            );
+          });
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 },
+    );
+
+    sections.forEach(function (section) {
+      sectionObserver.observe(section);
+    });
+
+    // Reveal effect: bring sections and cards into view only once
+    var revealObserver = new IntersectionObserver(
+      function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12 },
+    );
+
+    document.querySelectorAll(".reveal").forEach(function (item) {
+      revealObserver.observe(item);
+    });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function (item) {
+      item.classList.add("visible");
+    });
+  }
+
+  // Contact form: validate inputs and prepare a mailto draft
+  var contactForm = document.getElementById("contactForm");
+
   if (contactForm) {
-    contactForm.addEventListener("submit", (event) => {
+    contactForm.addEventListener("submit", function (event) {
       event.preventDefault();
+
       if (!contactForm.reportValidity()) return;
 
-      const data = new FormData(contactForm);
-      const name = String(data.get("name") || "").trim();
-      const email = String(data.get("email") || "").trim();
-      const message = String(data.get("message") || "").trim();
-      const subject = encodeURIComponent(`Portfolio message from ${name}`);
-      const body = encodeURIComponent(`Hi Shafi,\n\n${message}\n\nFrom: ${name}\nEmail: ${email}`);
-      const formNote = $("#formNote");
+      var nameInput = contactForm.elements["name"];
+      var emailInput = contactForm.elements["email"];
+      var messageInput = contactForm.elements["message"];
+      var name = nameInput ? nameInput.value.trim() : "";
+      var email = emailInput ? emailInput.value.trim() : "";
+      var message = messageInput ? messageInput.value.trim() : "";
+      var subject = encodeURIComponent("Portfolio message from " + name);
+      var body = encodeURIComponent(
+        "Hi Shafi,\n\n" +
+          message +
+          "\n\nFrom: " +
+          name +
+          "\nEmail: " +
+          email,
+      );
+      var formNote = document.getElementById("formNote");
 
       if (formNote) {
-        formNote.textContent = "Your email app should open with the message prepared. Review it and press Send.";
+        formNote.textContent =
+          "Your email app is opening with the message prepared.";
       }
-      window.location.href = `mailto:muhammed.mihsshafi05@gmail.com?subject=${subject}&body=${body}`;
+
+      window.location.href =
+        "mailto:muhammed.mihsshafi05@gmail.com?subject=" +
+        subject +
+        "&body=" +
+        body;
     });
   }
 
-  const year = $("#year");
-  if (year) year.textContent = new Date().getFullYear();
+  // Footer: keep the copyright year current
+  var year = document.getElementById("year");
+
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
 });
