@@ -384,12 +384,14 @@ h2 em {
 
 .terminal-body p {
   display: grid;
-  grid-template-columns: 34px 92px 1fr;
+  grid-template-columns: 34px 78px 14px minmax(0, 1fr);
   align-items: baseline;
   margin: 0;
   color: #adb5c5;
   font-family: "Courier New", monospace;
   font-size: 11px;
+  line-height: 1.55;
+  white-space: nowrap;
 }
 
 .terminal-body p > span {
@@ -1243,7 +1245,7 @@ h2 em {
   }
 
   .terminal-body p {
-    grid-template-columns: 28px 78px 1fr;
+    grid-template-columns: 26px 70px 12px minmax(0, 1fr);
     font-size: 9px;
   }
 
